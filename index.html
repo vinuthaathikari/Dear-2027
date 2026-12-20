@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dear 2027 ♡</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f4f0;color:#594b4b;font-family:Georgia,serif;text-align:center}
+header{padding:35px 15px 20px}
+h1{font-size:42px;margin:5px;color:#ad8290}
+header p{font-style:italic}
+.toolbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px}
+button{border:0;border-radius:20px;padding:11px 15px;background:#ead8df;color:#624e59;font-size:14px;cursor:pointer}
+.board{position:relative;width:92%;max-width:850px;height:650px;margin:15px auto;background:#fff8f5;border:2px solid #ead9d9;border-radius:15px;overflow:hidden;touch-action:pan-y}
+.board h2{position:absolute;top:15px;width:100%;font-size:27px;color:#a77e89;pointer-events:none}
+.item{position:absolute;left:20px;top:100px;max-width:180px;max-height:190px;cursor:grab;touch-action:none;user-select:none}
+.item img{width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none}
+.note{background:#fff1d9;padding:12px;min-width:110px;max-width:180px;min-height:50px;overflow-wrap:anywhere;font-size:17px}
+.sticker{font-size:38px;background:transparent}
+footer{padding:20px;color:#927e85;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Dear 2027 ♡</h1>
+<p>A little space for all the dreams I am growing into.</p>
+</header>
+
+<div class="toolbar">
+<button onclick="document.getElementById('photos').click()">＋ Add photos</button>
+<input type="file" id="photos" accept="image/*" multiple hidden>
+<button onclick="addNote()">＋ Add a note</button>
+<button onclick="addSticker()">♡ Sticker</button>
+<button onclick="changeBg()">Change background</button>
+<button onclick="downloadBoard()">↓ Save my board</button>
+</div>
+
+<div class="board" id="board">
+<h2>My 2027 dreams ✨</h2>
+</div>
+
+<footer>dream it · believe it · become it ♡</footer>
+
+<script>
+const board=document.getElementById('board');
+let count=0;
+
+function makeDraggable(el){
+let startX=0,startY=0,left=0,top=0,moved=false;
+el.addEventListener('pointerdown',e=>{
+if(e.target.isContentEditable)return;
+e.preventDefault();
+el.setPointerCapture(e.pointerId);
+startX=e.clientX;startY=e.clientY;
+left=el.offsetLeft;top=el.offsetTop;moved=true;
+});
+el.addEventListener('pointermove',e=>{
+if(!moved)return;
+el.style.left=(left+e.clientX-startX)+'px';
+el.style.top=(top+e.clientY-startY)+'px';
+});
+el.addEventListener('pointerup',()=>moved=false);
+}
+
+function addItem(el){
+el.classList.add('item');
+el.style.left=(20+(count%3)*95)+'px';
+el.style.top=(100+Math.floor(count/3)*110)+'px';
+count++;
+board.appendChild(el);
+makeDraggable(el);
+}
+
+document.getElementById('photos').addEventListener('change',function(){
+[...this.files].forEach(file=>{
+const reader=new FileReader();
+reader.onload=e=>{
+const el=document.createElement('div');
+const img=document.createElement('img');
+img.src=e.target.result;
+el.appendChild(img);
+el.style.width='140px';
+el.style.height='140px';
+addItem(el);
+};
+reader.readAsDataURL(file);
+});
+this.value='';
+});
+
+function addNote(){
+const el=document.createElement('div');
+el.className='item note';
+el.contentEditable=true;
+el.innerText='Write a dream here ♡';
+addItem(el);
+}
+
+function addSticker(){
+const el=document.createElement('div');
+el.className='item sticker';
+el.innerText=['🌷','✨','🦋','♡','🌸','⭐','🎀'][Math.floor(Math.random()*7)];
+addItem(el);
+}
+
+const backgrounds=['#fff8f5','#f5f1ff','#fff9e8','#eff7f2','#fceef3'];
+let bg=0;
+function changeBg(){
+bg=(bg+1)%backgrounds.length;
+board.style.background=backgrounds[bg];
+}
+
+async function downloadBoard(){
+if(!window.html2canvas){
+alert('Please check your internet connection and try again.');
+return;
+}
+const canvas=await html2canvas(board,{scale:2});
+const link=document.createElement('a');
+link.download='Dear-2027-Vision-Board.png';
+link.href=canvas.toDataURL('image/png');
+link.click();
+}
+</script>
+</body>
+</html>
